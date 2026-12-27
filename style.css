@@ -280,7 +280,7 @@ a:hover > .seta {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4rem;
+  gap: 2.5rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: 1rem;
 }
@@ -288,6 +288,11 @@ a:hover > .seta {
 .vinculo h2 {
   font-size: 1.0625rem;
   letter-spacing: 0;
+}
+
+.vinculo img {
+  width: 11rem;
+  height: auto;
 }
 
 .vinculo h3 {
@@ -476,7 +481,7 @@ a:hover > .seta {
   }
 
   .abertura .largura {
-    grid-template: minmax(15rem, 1fr) auto / 1fr;
+    grid-template: minmax(min(15rem, 32svh), 1fr) auto / 1fr;
     align-items: end;
   }
 
@@ -527,8 +532,69 @@ a:hover > .seta {
   }
 }
 
+/* Celular pequeno: abertura mais compacta. */
+@media (max-width: 52rem) and (max-height: 44rem) {
+  .abertura {
+    padding-block: 1.5rem;
+  }
+
+  .abertura .largura {
+    gap: 1rem;
+  }
+
+  .cargo {
+    margin-top: 1rem;
+  }
+
+  .acoes {
+    margin-top: 1.5rem;
+  }
+}
+
+/* Celular deitado: texto e rede lado a lado. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .abertura {
+    padding-block: 1.5rem;
+  }
+
+  .abertura .largura {
+    grid-template: 1fr / 1.1fr 1fr;
+    align-items: center;
+  }
+
+  .palco {
+    grid-column: 2;
+  }
+
+  h1 {
+    font-size: 3rem;
+  }
+
+  .cargo {
+    margin-top: 1rem;
+    font-size: 1.125rem;
+  }
+
+  .acoes {
+    margin-top: 1.25rem;
+  }
+}
+
 /* Telas muito estreitas: a abertura já tem o botão de perfis. */
 @media (max-width: 23rem) {
+  .numeros div {
+    padding-inline: 0.5rem;
+  }
+
+  .numeros dt {
+    font-size: 0.875rem;
+  }
+
+  .acoes .botao {
+    padding: 0.625rem 1rem;
+    font-size: 0.9375rem;
+  }
+
   .topo .secoes {
     display: none;
   }

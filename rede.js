@@ -7,16 +7,16 @@
   const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
   const mouse = { x: -9999, y: -9999 };
 
-  let largura, altura, pontos, ligacoes;
+  let largura, altura, pontos, grandes, grupos, ligacoes;
   let quadro = 0;
   let visivel = true;
 
   // Desenha a triquetra fora da tela e devolve posições dentro dela.
   // São três semicírculos de raio R, com centros num triângulo de lado R.
   function amostrar() {
-    const R = 200;
-    const FITA = 40;
-    const VAO = 14;
+    const R = 100;
+    const FITA = 20;
+    const VAO = 7;
     const c = document.createElement("canvas");
     const t = c.getContext("2d", { willReadFrequently: true });
     c.width = 2.3 * R;
@@ -54,8 +54,8 @@
 
     const { data } = t.getImageData(0, 0, c.width, c.height);
     const dentro = [];
-    for (let y = 0; y < c.height; y += 3)
-      for (let x = 0; x < c.width; x += 3)
+    for (let y = 0; y < c.height; y += 2)
+      for (let x = 0; x < c.width; x += 2)
         if (data[(y * c.width + x) * 4 + 3] > 128) dentro.push([x, y]);
     return { dentro, w: c.width, h: c.height };
   }
@@ -90,20 +90,34 @@
         ay: solto ? y : y0 + ay * escala,
         fase: Math.random() * 6.28,
         giro: solto ? 10 : 1.2,
-        raio: i < nos ? 1.6 + Math.random() * 2 : 1,
-        alfa: i < nos ? 1 : solto ? 0.35 : 0.45 + Math.random() * 0.45,
+        raio: 1.6 + Math.random() * 2,
       };
     });
 
+    // Separa por tom para desenhar cada grupo de uma vez só.
+    grandes = pontos.slice(0, nos);
+    const miudos = pontos.slice(nos, total);
+    const terco = Math.ceil(miudos.length / 3);
+    grupos = [
+      [0.35, pontos.slice(total)],
+      [0.5, miudos.slice(0, terco)],
+      [0.68, miudos.slice(terco, 2 * terco)],
+      [0.86, miudos.slice(2 * terco)],
+    ];
+
     // Liga cada nó aos três vizinhos mais próximos.
     ligacoes = [];
-    for (let i = 0; i < nos; i++) {
-      const d = (j) => Math.hypot(pontos[i].ax - pontos[j].ax, pontos[i].ay - pontos[j].ay);
-      Array.from({ length: nos }, (_, j) => j)
-        .filter((j) => j !== i)
-        .sort((a, b) => d(a) - d(b))
-        .slice(0, 3)
-        .forEach((j) => ligacoes.push([pontos[i], pontos[j]]));
+    for (const a of grandes) {
+      const perto = [];
+      for (const b of grandes) {
+        if (a === b) continue;
+        const d = (a.ax - b.ax) ** 2 + (a.ay - b.ay) ** 2;
+        if (perto.length === 3 && d >= perto[2].d) continue;
+        perto.push({ b, d });
+        perto.sort((p, q) => p.d - q.d);
+        perto.length = Math.min(perto.length, 3);
+      }
+      for (const { b } of perto) ligacoes.push([a, b]);
     }
 
     if (semMovimento.matches) {
@@ -120,8 +134,8 @@
       p.vy += (alvoY - p.y) * 0.006;
       const dx = p.x - mouse.x;
       const dy = p.y - mouse.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      if (dist < 90) {
+      if (dx * dx + dy * dy < 8100) {
+        const dist = Math.hypot(dx, dy) || 1;
         const forca = (1 - dist / 90) * 1.6;
         p.vx += (dx / dist) * forca;
         p.vy += (dy / dist) * forca;
@@ -133,24 +147,37 @@
 
   function desenhar() {
     ctx.clearRect(0, 0, largura, altura);
+
+    // Quanto mais esticada a ligação, mais apagada: cinco tons bastam.
+    const tons = [[], [], [], [], []];
+    for (const l of ligacoes) {
+      const dist = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
+      if (dist < 110) tons[Math.floor(dist / 22)].push(l);
+    }
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = 0.75;
-    for (const [a, b] of ligacoes) {
-      const dist = Math.hypot(a.x - b.x, a.y - b.y);
-      if (dist > 110) continue;
-      ctx.globalAlpha = 0.55 * (1 - dist / 110);
+    tons.forEach((grupo, i) => {
+      ctx.globalAlpha = 0.5 - i * 0.1;
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      for (const [a, b] of grupo) {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
       ctx.stroke();
-    }
+    });
+
     ctx.fillStyle = "#fff";
-    for (const p of pontos) {
-      ctx.globalAlpha = p.alfa;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.raio, 0, 6.29);
-      ctx.fill();
+    for (const [alfa, grupo] of grupos) {
+      ctx.globalAlpha = alfa;
+      for (const p of grupo) ctx.fillRect(p.x - 0.85, p.y - 0.85, 1.7, 1.7);
     }
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    for (const p of grandes) {
+      ctx.moveTo(p.x + p.raio, p.y);
+      ctx.arc(p.x, p.y, p.raio, 0, 6.29);
+    }
+    ctx.fill();
   }
 
   function animar(tempo) {
