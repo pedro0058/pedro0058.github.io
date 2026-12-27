@@ -8,6 +8,7 @@
   const mouse = { x: -9999, y: -9999 };
 
   let largura, altura, pontos, grandes, grupos, ligacoes;
+  let cor = getComputedStyle(canvas).color;
   let quadro = 0;
   let visivel = true;
 
@@ -154,7 +155,7 @@
       const dist = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
       if (dist < 110) tons[Math.floor(dist / 22)].push(l);
     }
-    ctx.strokeStyle = "#fff";
+    ctx.strokeStyle = cor;
     ctx.lineWidth = 0.75;
     tons.forEach((grupo, i) => {
       ctx.globalAlpha = 0.5 - i * 0.1;
@@ -166,7 +167,7 @@
       ctx.stroke();
     });
 
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = cor;
     for (const [alfa, grupo] of grupos) {
       ctx.globalAlpha = alfa;
       for (const p of grupo) ctx.fillRect(p.x - 0.85, p.y - 0.85, 1.7, 1.7);
@@ -212,4 +213,14 @@
   abertura.addEventListener("pointerleave", () => (mouse.x = mouse.y = -9999));
 
   montar();
+
+  // A rede acompanha a cor do texto quando o tema muda.
+  const recolorir = () => {
+    cor = getComputedStyle(canvas).color;
+    desenhar();
+  };
+  new MutationObserver(recolorir).observe(document.documentElement, {
+    attributeFilter: ["data-tema"],
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolorir);
 })();

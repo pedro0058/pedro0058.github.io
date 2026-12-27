@@ -5,13 +5,28 @@
   font-display: swap;
 }
 
-/* Cores do site: altere só aqui. */
+/* Cores do site: altere só aqui. light-dark(tema claro, tema escuro) */
 :root {
   color-scheme: light dark;
-  --fundo: #fff;
-  --texto: #000;
-  --suave: #595959;
-  --linha: #d9d9d9;
+  --fundo: light-dark(#fff, #141414);
+  --texto: light-dark(#000, #fff);
+  --suave: light-dark(#595959, #a6a6a6);
+  --linha: light-dark(#d9d9d9, #383838);
+}
+
+/* Escolha feita no botão de tema (tema.js). */
+[data-tema="claro"] {
+  color-scheme: light;
+}
+
+[data-tema="escuro"] {
+  color-scheme: dark;
+}
+
+/* Topo e abertura: preto puro no tema escuro. */
+.topo,
+.abertura {
+  --fundo: light-dark(#fff, #000);
 }
 
 .escuro {
@@ -19,15 +34,6 @@
   --texto: #fff;
   --suave: #a6a6a6;
   --linha: #383838;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #141414;
-    --texto: #fff;
-    --suave: #a6a6a6;
-    --linha: #383838;
-  }
 }
 
 *,
@@ -49,6 +55,8 @@ html {
 }
 
 body,
+.topo,
+.abertura,
 .escuro {
   background: var(--fundo);
   color: var(--texto);
@@ -180,17 +188,82 @@ a:hover > .seta {
   gap: 2rem;
 }
 
-.idiomas {
-  order: 1;
-  gap: 0.25rem;
-  margin-left: 1.5rem;
+.topo a:not(.botao) {
+  text-decoration: none;
 }
 
-.idiomas a {
-  padding: 0.375rem;
+.secoes a:not(.botao):hover {
+  text-decoration: underline;
+}
+
+.idiomas {
+  order: 1;
+  margin-left: 1rem;
+}
+
+.idiomas details {
+  position: relative;
+}
+
+.idiomas summary {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
   color: var(--suave);
-  font-size: 0.9375rem;
   font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.idiomas summary::-webkit-details-marker {
+  display: none;
+}
+
+.idiomas summary:hover,
+.idiomas [open] summary {
+  color: var(--texto);
+}
+
+.idiomas summary:focus-visible {
+  outline: 2px solid var(--texto);
+}
+
+.idiomas svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: transform 0.2s;
+}
+
+.idiomas [open] svg {
+  transform: rotate(180deg);
+}
+
+.idiomas ul {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 10rem;
+  padding: 0.375rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.75rem;
+  background: var(--fundo);
+}
+
+.idiomas li a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--suave);
+}
+
+.idiomas li a:hover {
+  background: var(--linha);
+  color: var(--texto);
 }
 
 .idiomas a[aria-current] {
@@ -198,12 +271,43 @@ a:hover > .seta {
   font-weight: 700;
 }
 
-.topo a:not(.botao) {
-  text-decoration: none;
+.tema {
+  display: grid;
+  order: 2;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0 -0.5rem 0 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--suave);
+  cursor: pointer;
 }
 
-.topo nav a:not(.botao):hover {
-  text-decoration: underline;
+.tema:hover {
+  color: var(--texto);
+}
+
+.tema:focus-visible {
+  outline: 2px solid var(--texto);
+}
+
+.tema svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* O ícone mostra o tema atual: sol no claro, lua no escuro. */
+.tema[aria-pressed="false"] .lua,
+.tema[aria-pressed="true"] .sol {
+  display: none;
 }
 
 .marca {
@@ -476,8 +580,12 @@ a:hover > .seta {
 
   .idiomas {
     order: 0;
-    margin: 0 0.75rem 0 0;
-    gap: 0;
+    margin: 0;
+  }
+
+  .tema {
+    order: 0;
+    margin: 0 0.5rem 0 0;
   }
 
   .abertura .largura {
@@ -580,7 +688,17 @@ a:hover > .seta {
   }
 }
 
-/* Telas muito estreitas: a abertura já tem o botão de perfis. */
+/* Em telas muito estreitas, a abertura já tem o botão de perfis. */
+@media (max-width: 22rem) {
+  .topo .secoes {
+    display: none;
+  }
+
+  .tema {
+    margin-right: -0.5rem;
+  }
+}
+
 @media (max-width: 23rem) {
   .numeros div {
     padding-inline: 0.5rem;
@@ -593,14 +711,6 @@ a:hover > .seta {
   .acoes .botao {
     padding: 0.625rem 1rem;
     font-size: 0.9375rem;
-  }
-
-  .topo .secoes {
-    display: none;
-  }
-
-  .idiomas {
-    margin-right: 0;
   }
 }
 

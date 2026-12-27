@@ -12,6 +12,19 @@
     } catch {}
   });
 
+  // Fecha o menu ao clicar fora ou apertar Esc.
+  const menu = () => document.querySelector(".idiomas [open]");
+  addEventListener("click", (e) => {
+    const aberto = menu();
+    if (aberto && !aberto.contains(e.target)) aberto.open = false;
+  });
+  addEventListener("keydown", (e) => {
+    const aberto = menu();
+    if (e.key !== "Escape" || !aberto) return;
+    aberto.open = false;
+    aberto.querySelector("summary").focus();
+  });
+
   // Buscadores precisam ver a página em português para indexá-la.
   if (!raiz || /bot|crawl|spider/i.test(navigator.userAgent)) return;
 
