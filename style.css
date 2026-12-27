@@ -567,10 +567,19 @@ a:hover > .seta {
 }
 
 .rede {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
   font-size: clamp(1.5rem, 3vw, 2.25rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.03em;
+}
+
+.icone {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 @media (max-width: 52rem) {
@@ -633,6 +642,8 @@ a:hover > .seta {
 
   .desc {
     grid-area: 2 / 1;
+    /* Alinha com o nome, depois do ícone. */
+    padding-left: 2.625rem;
   }
 
   .perfis .seta {
