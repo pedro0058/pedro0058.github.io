@@ -322,6 +322,44 @@ a:hover > .seta {
   padding: 0.375rem 1.125rem;
 }
 
+/* Aviso de que a página existe no idioma do visitante (idioma.js). */
+.aviso {
+  position: fixed;
+  z-index: 1;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--linha);
+  border-radius: 99rem;
+  background: var(--fundo);
+}
+
+.aviso a {
+  padding: 0.625rem 0 0.625rem 1.25rem;
+  font-weight: 600;
+}
+
+.aviso button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--suave);
+  font: inherit;
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+
+.aviso button:hover {
+  color: var(--texto);
+}
+
+.aviso button:focus-visible {
+  border-radius: 50%;
+  outline: 2px solid var(--texto);
+}
+
 /* Abertura */
 .abertura {
   position: relative;
@@ -599,6 +637,12 @@ a:hover > .seta {
   .tema {
     order: 0;
     margin: 0 0.5rem 0 0;
+  }
+
+  /* No alto, para não cobrir os botões da abertura. */
+  .aviso {
+    top: 4.75rem;
+    bottom: auto;
   }
 
   .abertura .largura {

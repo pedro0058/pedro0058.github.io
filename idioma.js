@@ -1,15 +1,23 @@
-// Na página principal (português), leva o visitante ao idioma do navegador.
-// Quem escolhe um idioma no seletor tem a escolha lembrada.
+// Avisa quando a página existe no idioma do visitante, sem redirecionar: assim
+// pessoas e buscadores sempre veem o endereço que abriram.
+// A escolha feita no seletor ou no aviso é lembrada.
 (() => {
   const CHAVE = "idioma";
-  const raiz = document.documentElement.lang === "pt-BR";
+  const AVISOS = {
+    pt: ["Ver em português", "Fechar"],
+    en: ["View in English", "Close"],
+    es: ["Ver en español", "Cerrar"],
+  };
+  const atual = document.documentElement.lang.slice(0, 2);
+  const guardar = (idioma) => {
+    try {
+      localStorage.setItem(CHAVE, idioma);
+    } catch {}
+  };
 
   addEventListener("click", (e) => {
-    const link = e.target.closest?.(".idiomas a");
-    if (!link) return;
-    try {
-      localStorage.setItem(CHAVE, link.lang.slice(0, 2));
-    } catch {}
+    const link = e.target.closest?.(".idiomas a, .aviso a");
+    if (link) guardar(link.lang.slice(0, 2));
   });
 
   // Fecha o menu ao clicar fora ou apertar Esc.
@@ -25,20 +33,32 @@
     aberto.querySelector("summary").focus();
   });
 
-  // Buscadores precisam ver a página em português para indexá-la.
-  if (!raiz || /bot|crawl|spider/i.test(navigator.userAgent)) return;
-
+  // Sugere o idioma preferido quando a página está em outro.
   let escolha;
   try {
     escolha = localStorage.getItem(CHAVE);
-  } catch {
-    return; // Sem como lembrar a escolha, não redireciona.
-  }
-
-  const idiomas = ["pt", "en", "es"];
+  } catch {}
   const doNavegador = navigator.languages
     .map((l) => l.slice(0, 2).toLowerCase())
-    .find((l) => idiomas.includes(l));
-  const destino = idiomas.includes(escolha) ? escolha : doNavegador ?? "en";
-  if (destino !== "pt") location.replace(`${destino}/index.html${location.hash}`);
+    .find((l) => l in AVISOS);
+  const preferido = escolha in AVISOS ? escolha : doNavegador ?? "en";
+  if (preferido === atual) return;
+
+  const [texto, fechar] = AVISOS[preferido];
+  const link = document.querySelector(`.idiomas a[lang^="${preferido}"]`).cloneNode();
+  link.textContent = texto;
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.ariaLabel = fechar;
+  botao.textContent = "×";
+  const aviso = document.createElement("div");
+  aviso.className = "aviso";
+  aviso.lang = link.lang;
+  aviso.dataset.nosnippet = ""; // Fora dos trechos mostrados pelo Google.
+  aviso.append(link, botao);
+  botao.addEventListener("click", () => {
+    guardar(atual);
+    aviso.remove();
+  });
+  document.body.append(aviso);
 })();
