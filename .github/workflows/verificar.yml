@@ -1,0 +1,13 @@
+name: Verificar
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxe do JavaScript
+        run: for f in *.js; do node --check "$f"; done
+      - name: HTML
+        run: npx --yes html-validate@9 index.html en/index.html es/index.html 404.html
