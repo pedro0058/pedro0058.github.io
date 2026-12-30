@@ -1,8 +1,8 @@
 # Site pessoal de Pedro Lima
 
 Site estático em português, inglês e espanhol, publicado em
-<https://pedro0058.github.io/>. HTML, CSS e JavaScript puros, sem dependências
-nem etapa de build.
+<https://pedro0058.github.io/>. HTML, CSS e JavaScript puros, sem dependências.
+As três páginas são geradas de um modelo único por um script em Node.
 
 ## Ver no computador
 
@@ -17,7 +17,12 @@ funciona, mas a troca de idioma precisa do servidor.
 
 | Arquivo | Função |
 | --- | --- |
-| `index.html`, `en/`, `es/` | A mesma página em cada idioma |
+| `fonte/textos.mjs` | Textos da página, com os três idiomas lado a lado |
+| `fonte/publicacoes.mjs` | Publicações e tutoriais |
+| `fonte/pessoa.mjs` | Trajetória e perfis |
+| `fonte/modelo.mjs`, `idiomas.mjs`, `icones.svg` | Estrutura da página, idiomas e ícones |
+| `gerar.mjs` | Gera as páginas a partir de `fonte/` |
+| `index.html`, `en/`, `es/` | Páginas geradas: **não edite à mão** |
 | `style.css` | Estilos; as cores ficam no `:root`, no começo |
 | `rede.js` | Animação da abertura: círculo, fita de Moebius e triquetra |
 | `tema.js` | Tema claro e escuro |
@@ -28,23 +33,26 @@ funciona, mas a troca de idioma precisa do servidor.
 
 ## Atualizar o conteúdo
 
-Toda mudança de conteúdo precisa ser feita **nas três páginas**. Ao adicionar
-uma publicação:
+1. Edite o arquivo certo em `fonte/`.
+2. Rode `node gerar.mjs` (Node 20 ou mais novo).
+3. Confira no navegador e faça o commit de tudo, incluindo as páginas geradas.
 
-1. Copie um `<li>` da lista "Mais recentes" e troque título, link, autores e evento.
-2. Atualize o total de publicações e de citações na seção "Sobre".
-3. Se mexer nas citações, atualize a ordem da lista e o mês em "Citações segundo o Google Scholar".
+**Publicação nova:** adicione um item em `fonte/publicacoes.mjs`, uma vez só. As
+listas, a ordem e o total de citações se ajustam. Atualize à mão, no mesmo
+arquivo, as citações, o total de publicações e o mês da conferência.
 
-Ao mudar de cargo, atualize também a `description` e os dados estruturados
-(`application/ld+json`), no `<head>`.
+**Tradução:** nada é traduzido automaticamente. Cada texto tem as versões `pt`,
+`en` e `es` juntas; ao mudar uma, revise as outras. Se faltar uma versão, o
+script para e mostra qual. Ele não percebe quando uma tradução ficou antiga.
+Datas, plural de "citação" e links do Google Scholar se ajustam sozinhos.
 
 O ritmo da animação está nas primeiras constantes do `rede.js`.
 
 ## Publicar
 
 Todo push na `main` é publicado pelo GitHub Pages em alguns minutos. O GitHub
-Actions valida o HTML e a sintaxe do JavaScript e avisa se algo falhar, mas não
-impede a publicação.
+Actions confere se as páginas foram geradas de novo, valida o HTML e a sintaxe
+do JavaScript e avisa se algo falhar, mas não impede a publicação.
 
 ## Créditos
 

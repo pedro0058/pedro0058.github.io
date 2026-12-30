@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Páginas geradas em dia
+        run: node gerar.mjs --verificar
       - name: Sintaxe do JavaScript
         run: for f in *.js; do node --check "$f"; done
       - name: HTML

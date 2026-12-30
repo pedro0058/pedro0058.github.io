@@ -326,8 +326,8 @@ a:hover > .seta {
 .aviso {
   position: fixed;
   z-index: 1;
+  top: 4.75rem;
   right: 1rem;
-  bottom: 1rem;
   display: flex;
   align-items: center;
   border: 1px solid var(--linha);
@@ -358,6 +358,35 @@ a:hover > .seta {
 .aviso button:focus-visible {
   border-radius: 50%;
   outline: 2px solid var(--texto);
+}
+
+/* Botão de voltar ao topo. O trilho começa depois da abertura; dentro dele, o
+   botão acompanha a rolagem, preso ao canto de baixo da tela. */
+body {
+  position: relative;
+}
+
+.trilho {
+  position: absolute;
+  z-index: 1;
+  top: 180svh;
+  right: 1rem;
+  bottom: 1rem;
+  pointer-events: none;
+}
+
+.subir {
+  position: sticky;
+  top: calc(100svh - 3.75rem);
+  display: block;
+  border-radius: 50%;
+  background: var(--fundo);
+  pointer-events: auto;
+}
+
+.subir .seta {
+  display: block;
+  transform: rotate(-45deg);
 }
 
 /* Abertura */
@@ -637,12 +666,6 @@ a:hover > .seta {
   .tema {
     order: 0;
     margin: 0 0.5rem 0 0;
-  }
-
-  /* No alto, para não cobrir os botões da abertura. */
-  .aviso {
-    top: 4.75rem;
-    bottom: auto;
   }
 
   .abertura .largura {
