@@ -1,0 +1,45 @@
+name: Publicar
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um push novo espera a publicação em andamento terminar.
+concurrency:
+  group: publicar-${{ github.ref }}
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gerar o site
+        run: node gerar.mjs
+      - name: Conferir o JavaScript
+        run: for f in dist/js/*.js; do node --check "$f"; done
+      - name: Conferir o HTML
+        run: npx --yes html-validate@9 dist/index.html dist/en/index.html dist/es/index.html dist/404.html
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  publicar:
+    needs: gerar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v5

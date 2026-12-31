@@ -1,10 +1,10 @@
 // Modelo da página: a mesma estrutura para os três idiomas. Os textos vêm de
-// textos.mjs, publicacoes.mjs e pessoa.mjs.
+// conteudo/.
 import { readFileSync } from "node:fs";
-import { idiomas, padrao } from "./idiomas.mjs";
-import { anosNoMercado, idScholar, orcid, perfis, trajetoria } from "./pessoa.mjs";
-import { publicacoes, scholar, tutoriais } from "./publicacoes.mjs";
-import textos from "./textos.mjs";
+import { idiomas, padrao } from "./conteudo/idiomas.mjs";
+import { anosNoMercado, idScholar, orcid, perfis, trajetoria } from "./conteudo/pessoa.mjs";
+import { publicacoes, scholar, tutoriais } from "./conteudo/publicacoes.mjs";
+import textos from "./conteudo/textos.mjs";
 
 const SITE = "https://pedro0058.github.io/";
 const MAX_POR_LISTA = 3;
@@ -177,7 +177,7 @@ export function pagina(idioma) {
     .join("\n");
 
   return `<!DOCTYPE html>
-<!-- Página gerada por gerar.mjs: edite os arquivos em fonte/, não este. -->
+<!-- Página gerada por gerar.mjs a partir de src/. -->
 <html lang="${codigo}">
 <head>
   <meta charset="utf-8">
@@ -191,14 +191,14 @@ export function pagina(idioma) {
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="Pedro Lima">
   <meta property="og:description" content="${t(textos.descricaoCurta)}">
-  <script src="${raiz}idioma.js" defer></script>
+  <script src="${raiz}js/idioma.js" defer></script>
   <link rel="canonical" href="${url}">
 ${alternativas}
-  <script src="${raiz}tema.js"></script>
+  <script src="${raiz}js/tema.js"></script>
   <link rel="icon" href="${raiz}favicon.png" type="image/png" sizes="96x96">
   <link rel="icon" href="${raiz}favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="preload" href="${raiz}fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="${raiz}style.css">
+  <link rel="stylesheet" href="${raiz}css/style.css">
   <!-- Dados para buscadores: quem é a pessoa da página e quais são seus perfis. -->
   <script type="application/ld+json">
 ${JSON.stringify(dadosEstruturados, null, 2).replaceAll("<", "\\u003c")}
@@ -257,7 +257,7 @@ ${menuIdiomas}
           </div>
           <div class="vinculo escuro">
             <h2>${t(textos.vinculoAtual)}</h2>
-            <img src="${raiz}ime-usp.webp" alt="IME-USP" width="440" height="165">
+            <img src="${raiz}img/ime-usp.webp" alt="IME-USP" width="440" height="165">
             <div>
               <h3>${t(textos.usp)}</h3>
               <p>${t(textos.mestrado)}</p>
@@ -316,7 +316,7 @@ ${listaPerfis}
     <a class="subir" href="#inicio" aria-label="${t(textos.voltarAoTopo)}">${seta}</a>
   </div>
 
-  <script src="${raiz}rede.js" defer></script>
+  <script src="${raiz}js/rede.js" defer></script>
 </body>
 </html>
 `;

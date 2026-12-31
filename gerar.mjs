@@ -1,27 +1,17 @@
-// Gera as páginas do site a partir de fonte/.
-//   node gerar.mjs              grava index.html, en/index.html e es/index.html
-//   node gerar.mjs --verificar  só confere se elas estão atualizadas
-import { readFileSync, writeFileSync } from "node:fs";
-import { idiomas } from "./fonte/idiomas.mjs";
-import { pagina } from "./fonte/modelo.mjs";
+// Monta o site em dist/: copia public/ e gera uma página por idioma.
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { idiomas } from "./src/conteudo/idiomas.mjs";
+import { pagina } from "./src/modelo.mjs";
 
-const verificar = process.argv.includes("--verificar");
+const caminho = (relativo) => new URL(relativo, import.meta.url);
 
-// Monta tudo antes de gravar: se faltar um texto, nenhuma página muda.
-const paginas = Object.entries(idiomas).map(([idioma, { pasta }]) => ({
-  arquivo: `${pasta}index.html`,
-  conteudo: pagina(idioma),
-}));
+// Monta tudo antes de gravar: se faltar um texto, dist/ não muda.
+const paginas = Object.entries(idiomas).map(([idioma, { pasta }]) => [pasta, pagina(idioma)]);
 
-for (const { arquivo, conteudo } of paginas) {
-  const caminho = new URL(arquivo, import.meta.url);
-  if (readFileSync(caminho, "utf8") === conteudo) {
-    console.log(`${arquivo}: em dia`);
-  } else if (verificar) {
-    console.error(`${arquivo}: desatualizada. Rode "node gerar.mjs" e inclua no commit.`);
-    process.exitCode = 1;
-  } else {
-    writeFileSync(caminho, conteudo);
-    console.log(`${arquivo}: gerada`);
-  }
+rmSync(caminho("dist/"), { recursive: true, force: true });
+cpSync(caminho("public/"), caminho("dist/"), { recursive: true });
+for (const [pasta, conteudo] of paginas) {
+  mkdirSync(caminho(`dist/${pasta}`), { recursive: true });
+  writeFileSync(caminho(`dist/${pasta}index.html`), conteudo);
 }
+console.log(`Site gerado em dist/ (${paginas.length} idiomas).`);

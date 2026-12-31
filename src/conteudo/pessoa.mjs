@@ -58,7 +58,7 @@ export const idScholar = "elqaD2kAAAAJ";
 
 const email = "pedro.lima@ime.usp.br";
 
-// "icone" é o nome do desenho em fonte/icones.svg.
+// "icone" é o nome do desenho em src/icones.svg.
 export const perfis = [
   {
     icone: "email",
